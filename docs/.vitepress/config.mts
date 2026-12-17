@@ -217,16 +217,24 @@ function sidebarPiAgent() {
             link: "/pi-agent/core",
         },
         {
-            text: "优秀插件：本地实测的 Pi 扩展",
+            text: "插件与配置：本地实测的 Pi 扩展",
             link: "/pi-agent/plugins",
+        },
+        {
+            text: "Magpie：统一管理 AI API、MCP 与 Skill",
+            link: "/pi-agent/magpie",
         },
         {
             text: "Codemode：把工具调用写成脚本",
             link: "/pi-agent/codemode",
         },
         {
-            text: "Hindsight：为什么选它作为 Agent 记忆体",
-            link: "/pi-agent/hindsight",
+            text: "Workflow：让 Pi 编排一组子代理",
+            link: "/pi-agent/workflows",
+        },
+        {
+            text: "Billion Context：上下文压缩与长会话",
+            link: "/pi-agent/billion-context",
         }
     ];
 }

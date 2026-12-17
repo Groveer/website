@@ -36,9 +36,20 @@ Pi 默认只提供 4 个核心工具：
 
 从当前源码看，只有实际传给模型的工具才会出现在系统提示词的工具列表里。默认提示词也没有塞一套庞大的项目管理流程，怎么组织工作、用什么节奏，都由用户自己决定。
 
-这 4 个是「默认工具」，不是 Pi 能力的上限。本体还自带几个内建扩展：`codemode`（把工具调用写成脚本）、`mcp`（原生 MCP 客户端）、`tool-search`（按需检索未声明的工具）和 `ls`。它们默认不激活，需要时在 `~/.pi/agent/settings.json` 的 `defaultTools` 里加一行即可。本机的选择是 `+codemode` 和 `+ls`——`codemode` 这个机制单独写了一篇（[Codemode](./codemode)）。
+这 4 个是「默认工具」，不是 Pi 能力的上限。本体还自带几个内建扩展：
 
-Skill 的处理也遵循同一思路：启动时只把 Skill 的名称和简介放进上下文；当任务确实需要某项能力时，再读取完整的 `SKILL.md`。
+| 内建扩展 | 作用 | 是否默认激活 |
+| --- | --- | --- |
+| `codemode` | 把工具调用写成脚本，只把脚本输出带回上下文 | inactive，可由 MCP 或 `defaultTools` 触发 |
+| `mcp` | 原生 MCP 客户端 | 默认加载 |
+| `tool-search` | 按需检索未声明的工具 | inactive，MCP `deferred` 暴露时触发 |
+| `ls` | 目录列表工具 | 不作为默认工具，需要时自己加 |
+
+`settings.json` 的 `defaultTools` 支持 `+name` / `-name` 增删工具。本机当前只写了 `+ls`——`codemode` 没有显式打开，因为 `mcp.json` 里配了 MCP Server 之后，MCP 工具默认以 `codemode` 方式暴露，会自动激活 `codemode`。这个机制单独写了一篇（[Codemode](./codemode)）。
+
+### Skill 的处理：依然按需加载，但来源变了
+
+Skill 的加载策略和早期一样：启动时只把 Skill 的名称和简介放进上下文；当任务确实需要某项能力时，再读取完整的 `SKILL.md`。
 
 ```
 Session Start
@@ -52,6 +63,8 @@ Session Start
 ```
 
 这一点很重要。无论是代码分析、资料研究还是图片生成，Skill 都可能越积越多。如果几十份完整说明每轮一起发送，能力越多，成本反而越重。Pi 允许保留一个小内核，按任务装入需要的能力。
+
+Skill 从哪来：本机不维护本地 Skills 目录，Skill 由远程 Magpie hub 提供，模型通过 `codemode` 里的 `get_skill` 按需发现和读取。Pi 本体支持本地 Skill 目录（`<agent-dir>/skills/`、`~/.agents/skills/`、项目级 `.pi/skills` 等），当前选择把这份能力放在 hub 上。Magpie 如何统一管理 Skill、MCP 和模型见 [Magpie](./magpie)。
 
 ## 它究竟能省多少 Token？没有一个万能数字
 
@@ -128,6 +141,35 @@ Pi 作者 Mario Zechner 在 X 上公布过一项传输优化：通过 OpenAI Web
 
 只拿其中一个数字，很容易得到一个好看但不完整的结论。
 
+## 当前本机配置：一个极简内核加自定义 Provider
+
+Pi 不绑定模型来源，本机用 `models.json` 定义了一个自定义 Provider `groveer`，走 `openai-responses` 接口，API Key 从环境变量 `AI_API_KEY` 读取：
+
+| 模型 ID | 显示名 | 输入 | 上下文窗口 | 最大输出 |
+| --- | --- | --- | --- | --- |
+| `group/max` | Max | text | 1,050,000 | 128,000 |
+| `group/pro` | Pro | text | 1,000,000 | 128,000 |
+| `group/flash` | Flash | text + image | 1,000,000 | 128,000 |
+| `group/lite` | Lite | text + image | 512,000 | 65,535 |
+| `group/test` | Test | text + image | 1,000,000 | 65,535 |
+
+五个模型都开启了 reasoning。当前默认是 `group/flash`，思考等级 `high`。`settings.json` 里其它值得注意的项：
+
+```json
+{
+  "lastChangelogVersion": "1.10.0",
+  "theme": "tokyo-night",
+  "defaultProvider": "groveer",
+  "defaultModel": "group/flash",
+  "defaultThinkingLevel": "high",
+  "defaultTools": ["+ls"],
+  "tuiMode": "fullscreen",
+  "hideThinkingBlock": true
+}
+```
+
+默认模型选带图片输入的 Flash，是因为日常要贴截图和报错页；需要在超长会话里做重推理时再手动切 Max 或 Pro。具体扩展配置见 [插件与配置](./plugins)。
+
 ## Pi 适合的地方：可理解、可调整、可积累
 
 选择 Pi 时，也要接受它没有把所有功能做好的现状。Pi 没有内置完整的权限系统，也没有为文件、进程、网络和凭据提供默认沙箱。官方文档明确说明：它默认继承启动用户和进程的权限；需要更强边界时，应使用容器、微型虚拟机或策略沙箱。
@@ -164,7 +206,7 @@ Pi 的默认状态不完整，却足够透明。对希望开箱即用的人，�
 2. 用只读模式分析一个真实项目，观察它实际读取了什么；
 3. 在隔离的小项目里完成一次修改、测试和差异检查；
 4. 阅读 Pi 的源码结构，理解 Agent Loop、会话和工具注册；
-5. 分别为开发与自媒体创作建立项目级 Skill；
+5. 为开发与写作分别建立项目级 Skill，或者像本机一样接到远程 Skill hub；
 6. 用同一模型、同一任务和同一验收条件，测量 Token、轮次、时间和成功率；
 7. 在需要无人值守或处理敏感资料前，再补外部沙箱、审计和凭据隔离。
 
