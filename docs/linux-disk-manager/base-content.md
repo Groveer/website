@@ -48,7 +48,7 @@ nvme0n1     259:0    0 238.5G  0 disk
                                       /
 ```
 
-可以看出这台机器上有三个磁盘（sda, zram0, nvme0n1）和两个分区（nvme0n1p1, nvme0n1p2），zram0 先不用管，感兴趣的同学可以阅读本人的另一篇博客[使用zram创建swap分区](/blog/linux-zram.md)。
+可以看出这台机器上有三个磁盘（sda, zram0, nvme0n1）和两个分区（nvme0n1p1, nvme0n1p2），zram0 先不用管，感兴趣的同学可以阅读本人的另一篇博客[使用zram创建swap分区](/blog/linux-zram)。
 
 这里还要介绍一个概念：在 Linux 系统中，一切皆文件，哪怕设备也会被映射为文件来进行访问。而磁盘设备就会被当作设备文件来处理，`lsblk`命令列出的磁盘设备都可以在`/dev`目录下找到，如`/dev/sda`就表示`sda`磁盘；`/dev/nvme0n1p1`就表示`nvme0n1p1`分区。
 

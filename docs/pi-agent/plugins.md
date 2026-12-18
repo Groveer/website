@@ -10,7 +10,7 @@ Pi 本体足够克制——只有 4 个默认工具、一份精简系统提示�
 
 `~/.pi/agent/settings.json` 里实际启用的东西：
 
-### Pi Packages（8 个）
+### Pi Packages（7 个）
 
 ```
 npm:@spences10/pi-themes            终端主题
@@ -20,7 +20,6 @@ npm:pi-input-history                跨会话输入历史
 npm:@juicesharp/rpiv-todo           任务清单工具
 npm:@juicesharp/rpiv-ask-user-question  结构化提问工具
 npm:pi-ssh-remote                   远程 SSH 工作区
-npm:pi-dynamic-workflows            动态 Workflow / 子代理编排
 ```
 
 ### 内建扩展（无需安装）
@@ -55,8 +54,6 @@ web-search   https://api.groveer.com/mcp/magpie/web-search
 ### 1. 上下文与编排
 
 **`billion-context`** — 当前清单里最核心的一个包。它位于 Agent 与模型 API 之间，把已消费的对话增量压缩成分层摘要，并注入 `compress` / `decompress` / `search_context` / `acp_status` 四个工具让模型自己管理上下文，还提供 `acp_delegate` 子代理能力。本机的配置基本是默认值。完整分析单独写了一篇：[Billion Context](./billion-context)。
-
-**`pi-dynamic-workflows`** — 给 Pi 加一个 `workflow` 工具。模型写一段 JavaScript 脚本，在 Node `vm` 沙箱里通过 `agent()` fan-out 多个隔离的 Pi 子代理，用 `parallel()` / `pipeline()` 控制并发与阶段，最后只把汇总结果带回父会话。适合代码库审计、多视角 Review、大规模重构和并行调研。`agent()` 支持 `opts.schema` 返回结构化对象。单独一篇：[Workflow](./workflows)。
 
 **`codemode`（内建）** — 模型写一段 JavaScript，在 QuickJS 沙箱里通过 `tools.<name>()` 调用 Pi 的其他工具，用 `Promise.allSettled` 并行、过滤、聚合，**只有脚本的输出回到上下文**。它同时是 MCP 工具的默认暴露层：MCP 工具既不声明给模型，也不占 `codemode` 的描述，只在脚本里按需查找。完整分析见 [Codemode 那一篇](./codemode)。
 
@@ -120,11 +117,11 @@ web-search   https://api.groveer.com/mcp/magpie/web-search
 
 回头看这份清单，其实有几条隐含的原则：
 
-1. **每个扩展都要解决一个具体痛点，而且优先用内建的**。上下文压缩用 `billion-context`，脚本编排用内建 `codemode`，子代理编排用 `pi-dynamic-workflows`，搜索用 `pi-fff`。同一个能力，少一个包、少一个进程、少一组常驻工具。
+1. **每个扩展都要解决一个具体痛点，而且优先用内建的**。上下文压缩用 `billion-context`，脚本编排用内建 `codemode`，搜索用 `pi-fff`。同一个能力，少一个包、少一个进程、少一组常驻工具。
 2. **避免同类重复**。文件检索只留 `pi-fff`，MCP 只留 `magpie` + `web-search`，不再重复叠同类 server；`codemode` 已经覆盖了脚本编排，不再引入第三方沙箱 MCP。
 3. **把能力移到按需加载的层**。Skills 放在远程 hub 按需加载，MCP 工具通过 `codemode` 延迟暴露，长历史通过 `billion-context` 增量压缩——每加一项能力，都不希望它变成每轮固定上下文。
 4. **权限与凭据要看得见**。两个 MCP Server 都用 `${AI_API_KEY}` 鉴权，Provider 的 key 也只从环境变量读；没有扩展直接读 `auth.json` 或系统 keychain。
-5. **删掉比装上更重要**。8 个包维持着当前的系统提示词、工具列表和维护成本，留下的每一份配置都知道为什么在。
+5. **删掉比装上更重要**。7 个包维持着当前的系统提示词、工具列表和维护成本，留下的每一份配置都知道为什么在。
 
 ## 关于权限管控
 
@@ -140,4 +137,4 @@ Pi 官方文档里明确写了一条警告：**Pi packages 拥有完整系统权
 
 Pi 生态目前还在早期，扩展数量远不及 VSCode 或 Neovim——但每一层都可以被用户直接理解：从 `pi-ai` 的 Provider 抽象，到 `pi-agent-core` 的循环，到某个扩展的 `extensions/*.ts`，都能追到底。
 
-这个「可追到底」的特质，是选择它的根本原因。接下来的两篇分别讲两种编排机制：[Codemode](./codemode) 和 [Workflow](./workflows)；最后讲上下文管理 [Billion Context](./billion-context)。
+这个「可追到底」的特质，是选择它的根本原因。接下来的文章分别讲工具编排 [Codemode](./codemode)、统一管理层 [Magpie](./magpie)，以及上下文管理 [Billion Context](./billion-context)。

@@ -229,10 +229,6 @@ function sidebarPiAgent() {
             link: "/pi-agent/codemode",
         },
         {
-            text: "Workflow：让 Pi 编排一组子代理",
-            link: "/pi-agent/workflows",
-        },
-        {
             text: "Billion Context：上下文压缩与长会话",
             link: "/pi-agent/billion-context",
         }

@@ -166,7 +166,7 @@ source file 选择 iso 镜像，Target device 选择 U 盘，点击 Write 进行
 
 ### 磁盘分区
 
-磁盘分区可以参考本人的专题[Linux 磁盘管理](/linux-disk-manager/index.md)。
+磁盘分区可以参考本人的专题[Linux 磁盘管理](/linux-disk-manager/index)。
 
 ### 配置 pacman mirror
 

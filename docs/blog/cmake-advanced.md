@@ -338,7 +338,7 @@ if (BUILD_DOCS AND DOXYGEN_FOUND)
 endif ()
 ```
 
-看起来这里的变量设置的有点多，其实这些变量在官方文档都有说明，只是在变量前面加上 CMAKE 前缀，就可以被 cmake 识别，官方文档参考[这里]()。
+看起来这里的变量设置的有点多，其实这些变量在官方文档都有说明，只是在变量前面加上 CMAKE 前缀，就可以被 cmake 识别，官方文档参考[这里](https://cmake.org/cmake/help/latest/module/FindDoxygen.html)。
 
 重新执行`cmake --build build`就可以在`build/docs/html/`目录打开`index.html`文件，该文件就是开发文档，使用浏览器打开即可。
 
