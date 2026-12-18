@@ -98,21 +98,6 @@ web-search   https://api.groveer.com/mcp/magpie/web-search
 
 两个模板配合使用：先 `/review` 出报告，再 `/apply` 核实并落地，默认不会越权改动 git 历史。
 
-### `extensions/bash-hint.ts`
-
-一个很小的本地扩展，只做一件事：在 `before_agent_start` 事件里改写系统提示词中 `bash` 工具的描述片段：
-
-```ts
-export default function (pi: ExtensionAPI) {
-  pi.on("before_agent_start", (event) => {
-    event.systemPromptOptions.toolSnippets.bash =
-      "Execute bash commands (git, rg, fd/fd-find, etc.)";
-  });
-}
-```
-
-原因是 Pi 内置的 bash 描述里写着「ls, grep, find, etc.」，会诱导模型用 shell 搜索而不是专门的检索工具。文件里还留着一段注释掉的旧实现，原本同时改 `toolSnippets.bash` 和 `toolGuidelines.bash`，明确写「not for file search」并加一条「用 ffgrep/fffind 搜索，不要用 bash grep/rg/find」。现在启用的是更温和的版本。
-
 ### `keybindings.json`
 
 只改了一个键位：`"app.session.rename": "ctrl+shift+r"`。

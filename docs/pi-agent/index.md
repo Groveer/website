@@ -21,7 +21,7 @@ Pi 让这条路看起来能走通。它官方定位就是「一个极简的终�
 | Pi Packages | 8 个（上下文压缩、动态 Workflow、FFF 检索、SSH Remote 等） |
 | MCP Servers | 2 个：`magpie`（Skills + 工具代理）、`web-search` |
 | Skills | 无本地 Skills，全部从 `magpie` hub 按需加载 |
-| 提示词与扩展 | `APPEND_SYSTEM.md`、`prompts/review.md`、`prompts/apply.md`、`extensions/bash-hint.ts` |
+| 提示词与规则 | `APPEND_SYSTEM.md`、`prompts/review.md`、`prompts/apply.md` |
 
 配置都放在 `~/.pi/agent` 目录下。
 
